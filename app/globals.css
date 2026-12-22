@@ -61,6 +61,16 @@ input {
   margin-inline: auto;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .hero {
   border-bottom: 1px solid var(--stone);
   background:
@@ -785,6 +795,11 @@ h1 {
   border-radius: 0.65rem;
   overflow: hidden;
   background: var(--paper);
+}
+
+/* Rows exist for assistive technology; the cells stay on the parent grid. */
+.matrix-row {
+  display: contents;
 }
 
 .matrix-corner,

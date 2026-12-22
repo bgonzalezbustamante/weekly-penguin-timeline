@@ -128,6 +128,7 @@ export default async function HomePage() {
           </p>
           <div
             className={`source-note${error ? ' is-offline' : ' is-online'}`}
+            role="group"
             aria-label={error ? 'Academic API unavailable' : 'Academic API connected'}
           >
             <span>Data source</span>

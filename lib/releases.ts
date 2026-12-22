@@ -14,6 +14,30 @@ export type ReleaseNote = {
 
 export const releases: ReleaseNote[] = [
   {
+    version: 'v0.1.0-beta.6',
+    codename: 'Swift Atlas',
+    status: 'Pre-release',
+    releasedOn: '22 December 2026',
+    summary:
+      'Swift Atlas makes the penguins load faster, describes each day more clearly to screen readers and brings the latest security updates.',
+    sections: [
+      {
+        title: "What's new",
+        items: [
+          'Penguin images are much lighter, so the page loads faster and uses less data.',
+          'Screen readers now announce upcoming days correctly and say which figure is work and which is coffee.',
+        ],
+      },
+      {
+        title: 'Behind the scenes',
+        items: [
+          'A daily check now warns us if the live timeline stops working.',
+          'Security updates keep the site safe and up to date.',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v0.1.0-beta.5',
     codename: 'Ember Fjord',
     status: 'Pre-release',

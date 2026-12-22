@@ -15,7 +15,7 @@ import type {
   WorkBucket,
 } from '@/types/timeline'
 
-const WORK_LABELS: Record<WorkBucket, string> = {
+export const WORK_LABELS: Record<WorkBucket, string> = {
   zero: '0h',
   light: '<4h',
   normal: '4–8h',
@@ -24,7 +24,7 @@ const WORK_LABELS: Record<WorkBucket, string> = {
   extreme: '12h+',
 }
 
-const COFFEE_LABELS: Record<CoffeeBucket, string> = {
+export const COFFEE_LABELS: Record<CoffeeBucket, string> = {
   zero: '0',
   light: '1–2',
   normal: '3–4',
@@ -297,7 +297,8 @@ export function yearsForWorkAnalyticsWindow(
   pastWeeks = 4,
   futureWeeks = 4
 ) {
-  const latestApiYear = now.getUTCFullYear()
+  // The Academic API accepts years up to the current one in Europe/Amsterdam.
+  const latestApiYear = Number(isoDateInTimeZone(now, timeZone).slice(0, 4))
 
   return yearsForTimelineWindow(
     now,
@@ -356,6 +357,21 @@ export function buildTimelineWeeks({
       days: weekDays,
     }
   })
+}
+
+export function describeDay(
+  day: Pick<
+    TimelineDay,
+    'weekday' | 'isFuture' | 'specialLabel' | 'workLabel' | 'coffeeLabel'
+  >
+) {
+  const state =
+    day.specialLabel ??
+    (day.isFuture
+      ? 'Upcoming'
+      : `${day.workLabel} work, ${day.coffeeLabel} coffees`)
+
+  return `${day.weekday}: ${state}`
 }
 
 export function formatDisplayDate(value: string) {

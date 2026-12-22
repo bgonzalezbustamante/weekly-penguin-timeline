@@ -1,5 +1,55 @@
 # CHANGELOG
 
+## v0.1.0-beta.6 "Swift Atlas" — 22 December 2026
+
+### Summary
+
+- Update Next.js past eight advisories and clear every `npm audit` finding.
+- Check the live timeline every day, so an outage no longer goes unnoticed.
+- Correct what assistive technology hears, cut the image weight by about 60% and send security headers.
+
+### Security
+
+- Updated `next` and `eslint-config-next` from `16.4.6` to `16.5.3`. Next.js 16.5.2 fixed eight advisories affecting `>=16.0.0 <=16.5.1`: GHSA-4f2j-f7g9-g3gf, GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf, GHSA-8887-pcm3-cj28 and GHSA-7v27-pfr2-q832 (High), and GHSA-v7pf-f7p7-pj9g, GHSA-v3w4-h9c5-whmh and GHSA-ccxq-p9j9-rxm5 (Moderate). `npm audit` did not report them on 22 December 2026, so the vendor's release notes are worth checking as well.
+- Practical exposure looks low: the application has no Server Actions, Route Handlers, middleware or custom `distDir`.
+- Updated the packages `npm audit` did report: `vite` 8.4.5 and `cross-spawn` 7.1.2 (critical, development only), `semver` 6.3.2 and 7.8.6 (moderate, reaching production through `sharp`) and `minimatch` 11.0.21 (low, development only).
+- Every route now sends `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` and a restrictive `Permissions-Policy`, as Catholic Calendar does, with a regression test. The `X-Powered-By` header is no longer sent.
+
+### Live check
+
+- Added `scripts/live-check.mjs` and a daily GitHub Actions workflow, `.github/workflows/live-check.yml`. It fails when the live page does not answer with HTTP 200, when the timeline has failed closed, or when it does not show seven day cards. Three attempts, 15 seconds apart, absorb brief network errors.
+
+### Accessibility
+
+- Future days without a special state are now described as "Upcoming" instead of "0h, 0 coffees", through a tested `describeDay()` helper.
+- The day indicators now say "Work" and "Coffee" to screen readers; both symbols are hidden from them.
+- The 6 × 6 state matrix now has table rows. Its cells previously had no row, which is invalid for `role="table"`.
+- The three horizontally scrolling areas are named regions, and the remaining labelled groups have a role that supports a label. None of this changes the visual layout.
+
+### Performance
+
+- The generated sprites are now 640 px wide instead of 1254 px; they are shown at up to 188 px, or 350 px in the tester. All 47 runtime images now total 4.98 MiB, down from 12.36 MiB. The PNG masters are unchanged and the not-found illustration stays at 1024 px.
+- `scripts/penguin-assets.mjs` also regenerates an existing WebP whose width is out of date, and can overwrite files it has just inspected on Windows.
+
+### Fixed
+
+- In the first hour of a new year, today's work and coffee were shown as zero. The Academic API has followed the Europe/Amsterdam year since 24 November 2026, and the Timeline now does too.
+
+### Dependencies and maintenance
+
+- Updated `@bgonzalezbustamante/catholic-calendar` from `0.1.0-beta.1` to `0.1.0-beta.2`. All 1,414 dates the Timeline can use (14 observances, 2000–2100) are identical in both versions.
+- Updated `@supabase/supabase-js` to `2.121.0`, `sharp` to `0.35.6` and the Node.js and React type packages.
+- The work and coffee band labels are defined once, in `lib/timeline.ts`, instead of in three files.
+
+### Verification
+
+- Linting, TypeScript checks, 119 tests and asset validation passed on Node 24, and the tests and asset validation also passed on Node 22. The production build succeeded, `npm audit` reported 0 vulnerabilities in total, and all registry signatures verified.
+- Headless Chrome QA at 1440, 1024, 760, 390 and 360px: all 31 tab stops showed the focus ring, the longest indicator labels fitted, no page scrolled horizontally, all 52 images loaded and the console was clean. The 404 page passed at the same widths.
+- The accessibility tree showed 7 matrix rows, 36 cells and the named regions at every width.
+- Old and new sprites were compared at 700 px, the largest size used on a high-density screen, with no visible difference.
+- The live check passed against the live site and against a healthy test page, and failed as intended for a failed-closed timeline, an HTTP 503 and missing day cards.
+- GitHub Actions CI passed on Node 24 for the release branch (run 51047574680).
+
 ## v0.1.0-beta.5 "Ember Fjord" — 23 November 2026
 
 ### Summary
