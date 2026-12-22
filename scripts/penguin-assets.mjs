@@ -11,6 +11,11 @@ const CANONICAL_WEBP = path.join(PENGUIN_DIR, 'canonical-baseline.webp')
 const NOT_FOUND_PNG = path.join(PENGUIN_DIR, 'not-found.png')
 const NOT_FOUND_WEBP = path.join(PENGUIN_DIR, 'not-found.webp')
 
+// Sprites are shown at up to 188px (350px in the tester), so 640px covers
+// high-density screens. The not-found illustration is shown at up to 480px.
+const SPRITE_WIDTH = 640
+const NOT_FOUND_WIDTH = 1024
+
 const WORK_BUCKETS = [
   'zero',
   'light',
@@ -168,16 +173,19 @@ async function validateAssetSet() {
       source: CANONICAL_PNG,
       label: 'public/penguins/canonical-baseline.png',
       destination: CANONICAL_WEBP,
+      width: SPRITE_WIDTH,
     },
     {
       source: NOT_FOUND_PNG,
       label: 'public/penguins/not-found.png',
       destination: NOT_FOUND_WEBP,
+      width: NOT_FOUND_WIDTH,
     },
     ...REQUIRED_STATE_FILES.map((file) => ({
       source: path.join(STATE_DIR, file),
       label: `public/penguins/states/${file}`,
       destination: path.join(WEBP_DIR, file.replace(/\.png$/, '.webp')),
+      width: SPRITE_WIDTH,
     })),
   ]
 
@@ -207,6 +215,8 @@ async function validateAssetSet() {
 
 async function generateWebpAssets(validated) {
   const { default: sharp } = await import('sharp')
+  // The cache keeps files open, which stops Windows from overwriting them.
+  sharp.cache(false)
   await fs.mkdir(WEBP_DIR, { recursive: true })
 
   let generated = 0
@@ -214,17 +224,27 @@ async function generateWebpAssets(validated) {
   let totalWebpBytes = 0
 
   for (const asset of validated) {
+    const width = Math.min(asset.width, asset.metadata.width)
+    const height = Math.round(
+      (asset.metadata.height * width) / asset.metadata.width
+    )
     const destinationExists = await fileExists(asset.destination)
     let regenerate = force || !destinationExists
 
     if (!regenerate && destinationExists) {
-      const destinationStats = await fs.stat(asset.destination)
-      regenerate = asset.metadata.mtimeMs > destinationStats.mtimeMs
+      const [destinationStats, destinationMetadata] = await Promise.all([
+        fs.stat(asset.destination),
+        sharp(asset.destination).metadata(),
+      ])
+      regenerate =
+        asset.metadata.mtimeMs > destinationStats.mtimeMs ||
+        destinationMetadata.width !== width
     }
 
     if (regenerate) {
       await fs.mkdir(path.dirname(asset.destination), { recursive: true })
       await sharp(asset.source)
+        .resize({ width, height })
         .webp({
           quality: 90,
           alphaQuality: 100,
@@ -243,11 +263,11 @@ async function generateWebpAssets(validated) {
     ])
 
     if (
-      outputMetadata.width !== asset.metadata.width ||
-      outputMetadata.height !== asset.metadata.height
+      outputMetadata.width !== width ||
+      outputMetadata.height !== height
     ) {
       throw new Error(
-        `Generated WebP dimensions do not match source for ${asset.label}.`
+        `Generated WebP for ${asset.label} must be ${width}×${height}.`
       )
     }
 
