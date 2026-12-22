@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  describeDay,
   buildTimelineWeeks,
   buildWeeklyTimeline,
   formatDisplayDate,
@@ -577,6 +578,29 @@ describe('weekly timeline pagination window', () => {
 })
 
 describe('week and display helpers', () => {
+  it('describes past, future and special days for assistive technology', () => {
+    const day = {
+      weekday: 'Monday',
+      isFuture: false,
+      specialLabel: null,
+      workLabel: '4–8h',
+      coffeeLabel: '3–4',
+    }
+
+    expect(describeDay(day)).toBe('Monday: 4–8h work, 3–4 coffees')
+    expect(
+      describeDay({
+        ...day,
+        isFuture: true,
+        workLabel: '0h',
+        coffeeLabel: '0',
+      })
+    ).toBe('Monday: Upcoming')
+    expect(
+      describeDay({ ...day, isFuture: true, specialLabel: 'Christmas' })
+    ).toBe('Monday: Christmas')
+  })
+
   it('identifies both calendar years when a Monday-to-Sunday week crosses New Year', () => {
     expect(
       yearsForCurrentWeek(new Date('2026-12-31T12:00:00Z'), 'UTC')
@@ -595,11 +619,11 @@ describe('week and display helpers', () => {
     ).toEqual([2026, 2027])
   })
 
-  it('respects the API UTC year boundary when local time has crossed midnight', () => {
+  it('follows the API year in Amsterdam once local time has crossed midnight', () => {
     const now = new Date('2026-12-31T23:30:00Z')
 
     expect(yearsForCurrentWeek(now, 'Europe/Amsterdam')).toEqual([2026, 2027])
-    expect(yearsForWorkAnalytics(now, 'Europe/Amsterdam')).toEqual([2026])
+    expect(yearsForWorkAnalytics(now, 'Europe/Amsterdam')).toEqual([2026, 2027])
   })
 
   it('does not request years below the Academic API lower bound', () => {

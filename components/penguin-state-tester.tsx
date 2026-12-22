@@ -4,28 +4,12 @@ import { useMemo, useState } from 'react'
 
 import PenguinSprite from '@/components/penguin-sprite'
 import {
+  COFFEE_LABELS,
   resolveCoffeeBucket,
   resolveWorkBucket,
+  WORK_LABELS,
 } from '@/lib/timeline'
 import type { PenguinMode } from '@/types/timeline'
-
-const WORK_LABELS = {
-  zero: '0h',
-  light: '<4h',
-  normal: '4–8h',
-  heavy: '8–10h',
-  'very-heavy': '10–12h',
-  extreme: '12h+',
-} as const
-
-const COFFEE_LABELS = {
-  zero: '0',
-  light: '1–2',
-  normal: '3–4',
-  heavy: '5–7',
-  'very-heavy': '8–10',
-  extreme: '11+',
-} as const
 
 type SpecialTesterMode =
   | 'sunday'

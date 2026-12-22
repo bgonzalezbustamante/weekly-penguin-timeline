@@ -3,29 +3,8 @@ import {
   COFFEE_BUCKETS,
   WORK_BUCKETS,
 } from '@/lib/penguin-assets'
-import type {
-  CoffeeBucket,
-  PenguinMode,
-  WorkBucket,
-} from '@/types/timeline'
-
-const WORK_LABELS: Record<WorkBucket, string> = {
-  zero: '0h',
-  light: '<4h',
-  normal: '4–8h',
-  heavy: '8–10h',
-  'very-heavy': '10–12h',
-  extreme: '12h+',
-}
-
-const COFFEE_LABELS: Record<CoffeeBucket, string> = {
-  zero: '0',
-  light: '1–2',
-  normal: '3–4',
-  heavy: '5–7',
-  'very-heavy': '8–10',
-  extreme: '11+',
-}
+import { COFFEE_LABELS, WORK_LABELS } from '@/lib/timeline'
+import type { PenguinMode } from '@/types/timeline'
 
 const SPECIAL_STATES: Array<{
   mode: Exclude<PenguinMode, 'activity' | 'upcoming'>
@@ -56,51 +35,56 @@ export default function PenguinStateGallery() {
         </div>
       </div>
 
-      <div className="state-matrix-scroll" tabIndex={0}>
+      <div
+        className="state-matrix-scroll"
+        role="region"
+        tabIndex={0}
+        aria-label="Scrollable penguin state matrix"
+      >
         <div
           className="state-matrix-grid"
           role="table"
           aria-label="Work and coffee penguin state matrix"
         >
-          <div className="matrix-corner" role="columnheader">
-            Work / coffee
+          <div className="matrix-row" role="row">
+            <div className="matrix-corner" role="columnheader">
+              Work / coffee
+            </div>
+            {COFFEE_BUCKETS.map((coffeeBucket) => (
+              <div
+                className="matrix-column-heading"
+                role="columnheader"
+                key={coffeeBucket}
+              >
+                {COFFEE_LABELS[coffeeBucket]}
+              </div>
+            ))}
           </div>
-          {COFFEE_BUCKETS.map((coffeeBucket) => (
-            <div
-              className="matrix-column-heading"
-              role="columnheader"
-              key={coffeeBucket}
-            >
-              {COFFEE_LABELS[coffeeBucket]}
+
+          {WORK_BUCKETS.map((workBucket) => (
+            <div className="matrix-row" role="row" key={workBucket}>
+              <div className="matrix-row-heading" role="rowheader">
+                {WORK_LABELS[workBucket]}
+              </div>
+              {COFFEE_BUCKETS.map((coffeeBucket) => (
+                <div
+                  className="matrix-state-cell"
+                  role="cell"
+                  key={coffeeBucket}
+                >
+                  <PenguinSprite
+                    mode="activity"
+                    workBucket={workBucket}
+                    coffeeBucket={coffeeBucket}
+                    label={`${WORK_LABELS[workBucket]} work, ${COFFEE_LABELS[coffeeBucket]} coffees`}
+                  />
+                  <span>
+                    {WORK_LABELS[workBucket]} · {COFFEE_LABELS[coffeeBucket]}
+                  </span>
+                </div>
+              ))}
             </div>
           ))}
-
-          {WORK_BUCKETS.flatMap((workBucket) => [
-            <div
-              className="matrix-row-heading"
-              role="rowheader"
-              key={`label-${workBucket}`}
-            >
-              {WORK_LABELS[workBucket]}
-            </div>,
-            ...COFFEE_BUCKETS.map((coffeeBucket) => (
-              <div
-                className="matrix-state-cell"
-                role="cell"
-                key={`${workBucket}-${coffeeBucket}`}
-              >
-                <PenguinSprite
-                  mode="activity"
-                  workBucket={workBucket}
-                  coffeeBucket={coffeeBucket}
-                  label={`${WORK_LABELS[workBucket]} work, ${COFFEE_LABELS[coffeeBucket]} coffees`}
-                />
-                <span>
-                  {WORK_LABELS[workBucket]} · {COFFEE_LABELS[coffeeBucket]}
-                </span>
-              </div>
-            )),
-          ])}
         </div>
       </div>
 
@@ -108,6 +92,7 @@ export default function PenguinStateGallery() {
 
       <div
         className="special-gallery"
+        role="region"
         tabIndex={0}
         aria-label="Special and contextual penguin states"
       >
