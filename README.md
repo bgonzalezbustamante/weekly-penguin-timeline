@@ -1,17 +1,17 @@
 # Weekly Penguin Timeline
 
-**v0.1.0-beta.5 "Ember Fjord" — 23 November 2026 (pre-release)**
+**v0.1.0-beta.6 "Swift Atlas" — 22 December 2026 (pre-release)**
 
 A standalone proof-of-concept for a reusable Next.js weekly timeline component. It converts public daily working-time and coffee data into one Oxford-colour, kawaii-style penguin state per day.
 
-This repository is intentionally separate from `academic-website`. Development and review happen here before any future integration.
+This repository is intentionally separate from `academic-website`, which carries its own copy of the timeline. Development and review of the component happen here.
 
 ## What the PoC does
 
 - Builds a live seven-day penguin timeline from public work, coffee, availability, conference and Teaching-setting data exposed by the Research Dashboard Academic API.
 - Resolves 36 normal activity states from six work bands × six coffee bands, plus contextual states for Sunday, Teaching Saturdays, Free Saturdays, Conference, Trip, Winter/Summer holidays and Unavailable periods.
 - Uses actual public conference dates for the Conference state. When a personally attended conference has `involves_trip = true`, only the day before and day after use Trip; Conference wins over overlapping travel.
-- Uses `@bgonzalezbustamante/catholic-calendar@0.1.0-beta.1` for selected Catholic observances and transfers, while retaining concise Timeline labels and a local recurring Christmas Eve rule.
+- Uses `@bgonzalezbustamante/catholic-calendar@0.1.0-beta.2` for selected Catholic observances and transfers, while retaining concise Timeline labels and a local recurring Christmas Eve rule.
 - Keeps Saturday history conservative: recorded activity uses the normal matrix; historical 0h/0-coffee Saturdays use Free Saturdays; the current/future Saturday uses Teaching only when the current Teaching-season flag is active.
 - Treats future dates as provisional, with dedicated working-day and weekend states rather than pretending that missing future activity is zero activity.
 - Browses roughly three months before and after today with daily stepping, canonical week jumps, Current day, First and Last controls. On mobile, day controls are separated from a horizontally scrollable date rail, while week and range shortcuts are stacked below.
@@ -56,7 +56,7 @@ The 47 PNG masters are validated before development and production builds: one c
 
 The 36 activity-state masters form the visually approved 6 × 6 beta.2 matrix. Increasing work adds materials and fatigue; increasing coffee adds caffeine cues without artificially increasing the workload.
 
-`npm run dev` and `npm run build` automatically create WebP runtime derivatives when they are missing or older than their PNG source. Generated WebP files are ignored by Git and the PNG masters are never modified.
+`npm run dev` and `npm run build` automatically create WebP runtime derivatives when they are missing or older than their PNG source. Sprites are generated at 640 px and the "Page not found" illustration at 1024 px, and a WebP with an outdated width is regenerated. Generated WebP files are ignored by Git and the PNG masters are never modified.
 
 Useful commands:
 
@@ -106,9 +106,11 @@ npm audit --omit=dev
 gitleaks detect --source . --no-banner
 ```
 
-`npm run check` runs asset validation, linting, TypeScript checks and unit tests; the production build runs the WebP-generation pipeline. The production dependency audit and Gitleaks history scan are additional local security checks; both the production and the full audit must report 0 vulnerabilities. Never use `npm audit fix --force`, which can propose incompatible downgrades. Also inspect the 36-state gallery, tester extremes, contextual states and mobile navigation before publishing a release, and check that the longest Work/Coffee indicators (`10–12h`, `12h+`, `8–10`, `11+`) fit at desktop, tablet (≤1180px) and mobile (≤760px) widths.
+`npm run check` runs asset validation, linting, TypeScript checks and unit tests; the production build runs the WebP-generation pipeline. The production dependency audit and Gitleaks history scan are additional local security checks; both the production and the full audit must report 0 vulnerabilities. Never use `npm audit fix --force`, which can propose incompatible downgrades. `npm audit` can miss a framework advisory, so check the Next.js release notes too. Also inspect the 36-state gallery, tester extremes, contextual states and mobile navigation before publishing a release, and check that the longest Work/Coffee indicators (`10–12h`, `12h+`, `8–10`, `11+`) fit at desktop, tablet (≤1180px) and mobile (≤760px) widths.
 
 Dependabot (`.github/dependabot.yml`) opens weekly grouped npm minor/patch updates and monthly GitHub Actions updates; major upgrades are planned deliberately. Security fixes arrive grouped in one pull request as soon as an advisory is published, and Dependabot commits carry `[skip netlify]`. Dependabot alerts, malware alerts and security updates, secret scanning, push protection, private vulnerability reporting and CodeQL default setup are enabled in the repository settings. The "Protect main" ruleset requires a pull request and the CI `check` job (which also runs `npm audit --omit=dev --audit-level=high`) before anything merges into `main`.
+
+A daily workflow (`.github/workflows/live-check.yml`) runs `node scripts/live-check.mjs` against the live site and fails, which notifies the repository owner by email, if the page is down or the timeline has failed closed. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab if that happens.
 
 ## Integration
 
