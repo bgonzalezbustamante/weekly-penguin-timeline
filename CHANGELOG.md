@@ -48,6 +48,7 @@
 - The accessibility tree showed 7 matrix rows, 36 cells and the named regions at every width.
 - Old and new sprites were compared at 700 px, the largest size used on a high-density screen, with no visible difference.
 - The live check passed against the live site and against a healthy test page, and failed as intended for a failed-closed timeline, an HTTP 503 and missing day cards.
+- GitHub Actions CI passed on Node 24 for the release branch (run 51047574680).
 
 ## v0.1.0-beta.5 "Ember Fjord" — 23 November 2026
 
